@@ -1,6 +1,6 @@
 // Ports of ios-app UI/CallViews.swift (incoming call, in-call screen), UI/WarningViews.swift (the full-screen red
 // warning), UI/SummaryView.swift and UI/AfterCallCard.swift, and the Developer view's live score overlay.
-import { html, useState, useEffect, useRef, Icon, RiskIcon, RiskBadge, BigButton, StateBanner, CarefulBanner, StepsSheet, copyText, isPhone, telHref, smsHref } from "./components.js";
+import { html, useState, useEffect, useRef, Icon, RiskIcon, RiskBadge, BigButton, StateBanner, CarefulBanner, StepsSheet, Sheet, copyText, isPhone, telHref, smsHref } from "./components.js";
 import { T } from "../logic/strings.js";
 import * as R from "../logic/risk.js";
 import { afterCardShows, reportSummary, BLOCK_STEPS, SHARED_STEPS } from "../logic/features.js";
@@ -12,10 +12,25 @@ import { tap } from "./alerts.js";
 const SCAMSHIELD = "https://www.scamshield.gov.sg/";
 const levelColor = (l) => ({ green: "var(--safe)", yellow: "var(--warn)", red: "var(--scam)" }[l] ?? "var(--grey)");
 
-/** Opens tel: / sms: on a phone; on a computer says what would happen. */
+/** Opens tel: / sms: on a phone; on a computer opens a realistic call or message simulation. */
 export function phoneLink(vm, href, desktopText) {
-  if (isPhone()) location.href = href;
-  else vm.showToast(desktopText);
+  if (isPhone()) { location.href = href; return; }
+  if (href.startsWith("tel:")) {
+    const number = decodeURIComponent(href.slice(4));
+    const label = number === "1799" ? "1799 ScamShield Helpline" : (vm.family?.name || number);
+    vm.openSheet({ kind: "simCall", number, label });
+    return;
+  }
+  if (href.startsWith("sms:")) {
+    const q = href.search(/[?&]/);
+    const number = decodeURIComponent(q === -1 ? href.slice(4) : href.slice(4, q));
+    const params = q === -1 ? new URLSearchParams() : new URLSearchParams(href.slice(q + 1));
+    const body = params.get("body") || "";
+    const label = vm.family?.name || number;
+    vm.openSheet({ kind: "simSms", number, label, body });
+    return;
+  }
+  vm.showToast(desktopText);
 }
 
 export function CallFlow({ vm }) {
@@ -140,7 +155,7 @@ export function WarningScreen({ kind, callEnded, familyName, vm, demo = false })
 function SummaryView({ vm }) {
   const s = vm.state;
   if (s.reviewing) {
-    return html`<div class="scroller" style="padding:calc(var(--safe-top) + 8px) 16px 16px">
+    return html`<div class="scroller" style="margin-top:var(--safe-top);padding:8px 16px 16px">
       <h1 class="large-title" style="margin:4px 0 12px">${T("summary_title")}</h1>
       <div class="row"><span class="spinner"></span><span class="f-title3s">${T("sum_checking")}</span></div>
       <p class="f-body">${T("sum_checking_line")}</p></div>`;
@@ -151,7 +166,7 @@ function SummaryView({ vm }) {
   const after = afterCardShows(level, vm.showBeCareful);
   const risky = new Set(s.finalReview?.topWindowSeqs || []);
   const shown = R.triggerLines(s);
-  return html`<div class="scroller" style="padding:calc(var(--safe-top) + 8px) 0 calc(16px + var(--safe-bottom))" data-screen="summary">
+  return html`<div class="scroller" style="margin-top:var(--safe-top);padding:8px 0 calc(16px + var(--safe-bottom))" data-screen="summary">
     <h1 class="large-title" tabindex="-1">${T("summary_title")}</h1>
     <div class="content" style="gap:14px">
       ${hiddenYellow ? html`<${RiskBadge} level="listening" word=${T("risk_call_ended")} size=${40} cls="f-title" />`
@@ -191,6 +206,75 @@ function AfterCallCard({ vm, state: s, level, kind }) {
     ${sheet === "block" && html`<${StepsSheet} title=${T("block_title")} steps=${BLOCK_STEPS.map((k) => T(k))} onClose=${() => setSheet(null)} />`}
     ${sheet === "shared" && html`<${StepsSheet} title=${T("shared_title")} intro=${T("shared_line")} steps=${SHARED_STEPS.map((k) => T(k))}
       action=${[T("btn_call_1799"), call1799]} onClose=${() => setSheet(null)} />`}</div>`;
+}
+
+export function PhoneSimOverlay({ vm }) {
+  const s = vm.sheet;
+  if (!s) return null;
+  if (s.kind === "simCall") return html`<${SimOutgoingCall} sheet=${s} onEnd=${() => vm.closeSheet()} />`;
+  if (s.kind === "simSms") return html`<${SimSmsSheet} sheet=${s} onClose=${() => vm.closeSheet()} />`;
+  return null;
+}
+
+function SimOutgoingCall({ sheet, onEnd }) {
+  const [sec, setSec] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [speaker, setSpeaker] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setSec((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const connected = sec >= 2;
+  const mm = String(Math.floor(Math.max(sec - 2, 0) / 60)).padStart(2, "0");
+  const ss = String(Math.max(sec - 2, 0) % 60).padStart(2, "0");
+  const ctrl = (label, icon, on, toggle) => html`<button class="btn col gap4" onClick=${() => { tap(); toggle(); }}
+    style="width:72px;align-items:center">
+    <span style=${`width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:${on ? "#FFFFFF" : "rgba(255,255,255,0.16)"};color:${on ? "#080710" : "#FFFFFF"}`}><${Icon} name=${icon} /></span>
+    <span class="f-caption" style="color:rgba(255,255,255,0.85)">${label}</span></button>`;
+  return html`<div class="call-root" role="dialog" aria-modal="true" data-id="simCallOverlay"
+    style="z-index:65;background:linear-gradient(180deg,#120E1E 0%,#080710 100%);color:#FFFFFF">
+    <div class="ringing" style="background:none;justify-content:space-between">
+      <div class="col gap8" style="align-items:center;margin-top:24px">
+        <span class="hero-pill" style="background:rgba(168,85,247,0.22);color:#E9DDFF;padding:5px 12px;border-radius:999px;font-size:var(--t-caption);font-weight:600">Simulated call</span>
+        <div class="caller-avatar" style="margin:14px 0 8px;background:rgba(168,85,247,0.2);color:#E9DDFF;border-color:rgba(199,181,255,0.35)"><${Icon} name="phone" fill size=${36} /></div>
+        <span class="who">${sheet.label}</span>
+        ${sheet.label !== sheet.number && html`<span class="f-title3" style="color:rgba(255,255,255,0.72)">${sheet.number}</span>`}
+        <span class="f-headline tnum" style=${`color:${connected ? "#22C55E" : "rgba(255,255,255,0.75)"}`}>${connected ? `Connected · ${mm}:${ss}` : "Calling…"}</span>
+      </div>
+      <div class="row" style="justify-content:center;gap:28px">
+        ${ctrl("Mute", "volume", muted, () => setMuted(!muted))}
+        ${ctrl("Speaker", "phone", speaker, () => setSpeaker(!speaker))}
+      </div>
+      <div class="col gap8" style="align-items:center;margin-bottom:12px">
+        <button class="round-btn btn" style="background:var(--scam)" aria-label=${T("btn_hang_up")} data-id="simCallEnd" onClick=${() => { tap(); onEnd(); }}>
+          <${Icon} name="phone-down" size=${28} /></button>
+        <span class="f-subheadline" style="color:rgba(255,255,255,0.85);font-weight:600">End call</span>
+      </div>
+    </div></div>`;
+}
+
+function SimSmsSheet({ sheet, onClose }) {
+  const [text, setText] = useState(sheet.body);
+  const [sent, setSent] = useState(false);
+  return html`<${Sheet} onClose=${onClose} size="medium" id="simSmsSheet">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div class="col gap4">
+        <span class="f-caption muted" style="text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Simulated message</span>
+        <h2 class="f-title2b" style="margin:0">To: ${sheet.label}</h2>
+        ${sheet.label !== sheet.number && html`<span class="f-subheadline muted">${sheet.number}</span>`}
+      </div>
+      <button class="link-btn" onClick=${onClose}>${T("btn_close")}</button>
+    </div>
+    ${!sent ? html`
+      <textarea class="field" rows="3" style="min-height:96px;resize:none" value=${text} onInput=${(e) => setText(e.target.value)} aria-label="Message text"></textarea>
+      <${BigButton} title="Send message" icon="send" id="simSmsSend" onClick=${() => setSent(true)} />`
+    : html`
+      <div class="col gap8" style="align-items:flex-end;padding:8px 0">
+        <div class="bubble" style="background:var(--brand);color:#FFFFFF;border-color:transparent;border-radius:18px 18px 6px 18px;max-width:90%">${text}</div>
+        <span class="f-caption" style="color:var(--safe);font-weight:600" role="status">Delivered ✓</span>
+      </div>
+      <${BigButton} title=${T("btn_done")} id="simSmsDone" onClick=${onClose} />`}
+  </${Sheet}>`;
 }
 
 // ---------------------------------------------------------------- Developer view: live scores over the call

@@ -223,20 +223,20 @@ a { color: var(--brand); }
 /* ---------------------------------------------------------------- navigation: stacks, bars, titles */
 
 .tabs-area { position: relative; flex: 1; min-height: 0; }
-.page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: var(--safe-top); }
 .page.push { animation: pushIn 0.28s cubic-bezier(0.2, 0.85, 0.25, 1); }
 .page.pop { animation: popIn 0.26s cubic-bezier(0.2, 0.85, 0.25, 1); }
-@keyframes pushIn { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pushIn { from { transform: translateX(32px); opacity: 0; } to { transform: none; } }
 @keyframes popIn { from { transform: translateX(-20px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 
 .navbar {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-  padding-top: var(--safe-top); height: calc(var(--safe-top) + 52px);
+  position: absolute; top: var(--safe-top); left: 0; right: 0; z-index: 5;
+  height: 52px;
   display: flex; align-items: center; justify-content: center;
   transition: background 0.2s, box-shadow 0.2s;
 }
 .navbar.scrolled {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: saturate(180%) blur(18px);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   box-shadow: 0 1px 0 var(--separator);
@@ -248,7 +248,7 @@ a { color: var(--brand); }
 }
 .navbar.scrolled .inline-title, .navbar.inline .inline-title { opacity: 1; }
 .navbar .back {
-  position: absolute; left: 10px; bottom: 4px; height: 44px; min-width: 44px;
+  position: absolute; left: 10px; top: 4px; height: 44px; min-width: 44px;
   display: flex; align-items: center; gap: 4px; border: 0; background: none;
   color: var(--brand); font-size: var(--t-body); padding: 0 8px 0 0; max-width: 40%;
 }
@@ -262,9 +262,9 @@ a { color: var(--brand); }
 .navbar .back:active .glass { transform: scale(0.94); }
 
 .scroller {
-  flex: 1; overflow-y: auto; overflow-x: hidden;
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding-top: calc(var(--safe-top) + 52px);
+  padding-top: 52px;
 }
 .large-title {
   font: 700 var(--t-large-title)/1.14 var(--font-display);
@@ -528,7 +528,9 @@ button.cell.has-icon, .cell.has-icon { min-height: 76px; padding-top: 14px; padd
 .hero-shield .hero-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
 
 .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 420px) { .action-grid { grid-template-columns: 1fr; } }
+.framed .action-grid { grid-template-columns: 1fr; }
+@media (max-width: 480px) { .action-grid { grid-template-columns: 1fr; } }
+.framed .action-tile { flex-direction: row; align-items: center; padding: 14px 18px; }
 .action-tile {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   padding: 16px; border-radius: 18px; text-align: left;

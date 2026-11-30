@@ -5,7 +5,7 @@ import { Icon, PinGate, Page } from "./components.js";
 import { T } from "../logic/strings.js";
 import { Tour } from "../logic/onboarding.js";
 import { HomeView, SimpleHomeView, ScriptPickerView, LearnView, ScamTypeView, QuizView } from "./home.js";
-import { CallFlow, InCallContent, WarningScreen } from "./call.js";
+import { CallFlow, InCallContent, WarningScreen, PhoneSimOverlay } from "./call.js";
 import { DashboardView, InsightsView, HistoryView, CallDetailView, WeeklySummaryView } from "./dashboard.js";
 import { SettingsView, AdvancedPage, AppStylePage, TextSizePage, FamilyPage, PinSettingsPage, PrivacyPage, DataPage, HelpPage } from "./settings.js";
 import { DeveloperView } from "./developer.js";
@@ -76,6 +76,7 @@ function AppScreen({ vm, framed }) {
   const ax = vm.textSize === "xlarge";
   return html`<div id="app" data-size=${vm.textSize} class=${ax ? "ax" : ""} data-simple=${vm.simpleMode ? "yes" : "no"}>
     ${vm.gate === "setup" ? html`<${SetupView} vm=${vm} />` : html`<${RootView} vm=${vm} />`}
+    ${vm.sheet && html`<${PhoneSimOverlay} vm=${vm} />`}
     ${vm.toast && html`<div class="toast" role="status" data-id="toast">${vm.toast}</div>`}</div>`;
 }
 
