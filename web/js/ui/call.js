@@ -36,12 +36,15 @@ export function CallFlow({ vm }) {
 function IncomingCall({ vm }) {
   const btn = (label, icon, color, fn, id) => html`<div class="col gap8" style="align-items:center">
     <button class="round-btn btn" style=${`background:${color}`} aria-label=${label} data-id=${id} onClick=${() => { tap(); fn(); }}>
-      <${Icon} name=${icon} fill=${icon === "phone"} stroke=${icon === "x" ? 3 : 2} /></button><span class="f-subheadline">${label}</span></div>`;
+      <${Icon} name=${icon} fill=${icon === "phone"} stroke=${icon === "x" ? 3 : 2} /></button><span class="f-subheadline" style="font-weight:600">${label}</span></div>`;
   return html`<div class="ringing">
-    <span class="f-headline muted">${T("call_incoming")}</span>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <span class="who">${T("call_unknown_caller")}</span><span class="f-title2 muted">${T("call_private_number")}</span></div>
-    <div class="row" style="justify-content:space-evenly;width:100%">
+    <span class="pill-tag" style="margin-bottom:8px">${T("call_incoming")}</span>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px">
+      <div class="caller-avatar" aria-hidden="true"><${Icon} name="phone" fill size=${38} /></div>
+      <span class="who">${T("call_unknown_caller")}</span>
+      <span class="f-title3 muted">${T("call_private_number")}</span>
+    </div>
+    <div class="row" style="justify-content:space-evenly;width:100%;max-width:340px">
       ${btn(T("btn_decline"), "x", "var(--scam)", () => vm.decline(), "decline")}
       ${btn(T("btn_answer"), "phone", "var(--safe)", () => vm.answer(), "answer")}</div></div>`;
 }
@@ -53,8 +56,8 @@ export function InCallContent({ state: s, vm, demo = false, showCareful = true, 
   const ref = useRef(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [s.lines.length]);
   return html`<div class="incall" style=${demo ? "pointer-events:none" : ""}>
-    <div class="col gap12">
-      <div class="row"><span class="f-headline muted grow">${T("call_on_call")}</span>
+    <div class="incall-panel">
+      <div class="row"><span class="f-subheadline muted grow" style="font-weight:600">${T("call_on_call")}</span>
         ${s.speedTag && html`<span class="pill-tag speed" data-id="speedTag">${s.speedTag}</span>`}
         ${!simple && html`<span class="pill-tag" aria-label=${T("a11y_privacy_badge", R.privacyBadge(s.privacyLevel))}>${R.privacyBadge(s.privacyLevel)}</span>`}</div>
       <${RiskBar} level=${shown} score=${s.combinedScore} showScore=${!simple} />
@@ -67,8 +70,10 @@ export function InCallContent({ state: s, vm, demo = false, showCareful = true, 
       ${shown === "error" && html`<${StateBanner} level="error" text=${T("error_banner")} />`}
     </div>
     <div class="transcript" ref=${ref} aria-live="polite">${s.lines.map((l) => html`<${ChatBubble} line=${l} showNotes=${!simple} />`)}</div>
-    <button class="btn ios-prominent red" data-id="hangUp" onClick=${() => { tap(); vm?.hangUp(); }}><${Icon} name="phone-down" size=${26} />${T("btn_hang_up")}</button>
-    <button class="btn ios-bordered" style="font:var(--t-body)/1.2 var(--font)" data-id="discard" onClick=${() => vm?.discard()} title=${T("a11y_discard_hint")}>${T("btn_discard_call")}</button>
+    <div class="col gap8">
+      <button class="btn ios-prominent red" data-id="hangUp" onClick=${() => { tap(); vm?.hangUp(); }}><${Icon} name="phone-down" size=${24} />${T("btn_hang_up")}</button>
+      <button class="btn ios-bordered grey" style="min-height:46px;font:600 var(--t-subheadline)/1.2 var(--font)" data-id="discard" onClick=${() => vm?.discard()} title=${T("a11y_discard_hint")}>${T("btn_discard_call")}</button>
+    </div>
   </div>`;
 }
 

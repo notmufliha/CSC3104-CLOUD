@@ -51,14 +51,16 @@ export function DashboardView({ vm, dir }) {
       ${!calls.length ? html`<div data-tour="dashboardHero"><${EmptyState} text=${T("dash_empty")} goHome=${goHome} /></div><${WeeklyButton} vm=${vm} />` : html`
         <${PeriodSwitcher} period=${period} setPeriod=${setPeriod} />
         <div class="card" data-tour="dashboardHero">
-          <h2 class="f-largeTitle" style="margin:0">${PlainWords.hero(s.scam, s.total, period)}</h2>
-          <div class="row" style="gap:20px"><${Donut} slices=${resultSlices(s)} centerLabel=${T("dash_calls_center")} />
-            <div class="col" style="gap:6px">${resultSlices(s).map((x) => html`<span class="row" style="gap:8px"><${SliceKey} slice=${x} /><span class="f-body">${x.value} ${x.label}</span></span>`)}</div></div></div>
+          <h2 class="f-title" style="margin:0">${PlainWords.hero(s.scam, s.total, period)}</h2>
+          <div class="row" style="gap:20px;flex-wrap:wrap"><${Donut} slices=${resultSlices(s)} centerLabel=${T("dash_calls_center")} />
+            <div class="col grow" style="gap:8px;min-width:140px">${resultSlices(s).map((x) => html`<div class="row" style="gap:10px;justify-content:space-between">
+              <span class="row" style="gap:8px"><${SliceKey} slice=${x} /><span class="f-body">${x.label}</span></span>
+              <span class="f-headline tnum">${x.value}</span></div>`)}</div></div></div>
         <${WeeklyButton} vm=${vm} />
         <div class="card p0">
-          <div class="row" style="padding:8px 20px 0"><h2 class="f-title2s grow" style="margin:0">${T("home_recent")}</h2>
-            <button class="link-btn" onClick=${() => vm.push({ name: "history" })}>${T("btn_see_all")}</button></div>
-          <div class="group" style="background:transparent;padding-bottom:8px">${calls.slice(0, 3).map((c) => html`<${CallListRow} call=${c} onClick=${() => vm.push({ name: "call", id: c.id })} />`)}</div></div>
+          <div class="row" style="padding:14px 18px 6px"><h2 class="f-title3b grow" style="margin:0">${T("home_recent")}</h2>
+            <button class="link-btn" style="min-height:36px" onClick=${() => vm.push({ name: "history" })}>${T("btn_see_all")}</button></div>
+          <div class="group clear" style="padding-bottom:6px">${calls.slice(0, 3).map((c) => html`<${CallListRow} call=${c} onClick=${() => vm.push({ name: "call", id: c.id })} />`)}</div></div>
         <button class="btn card" style="text-align:left;align-items:stretch" onClick=${() => vm.push({ name: "insights" })}>
           <h2 class="f-title2s" style="margin:0">${T("dash_top_sign")}</h2>
           <span class="row" style="gap:14px"><${IconBadge} name=${top ? "alert-fill" : "check-fill"} color=${top ? "var(--scam)" : "var(--safe)"} />

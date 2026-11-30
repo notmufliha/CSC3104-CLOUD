@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <!-- maximum-scale=1: no browser zoom when a field gets focus (fields are 16 px or larger anyway) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fffbfe">
+  <meta name="theme-color" content="#792BFF">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="ScamGuard: warns you during a call that sounds like a scam. Web version of the ScamGuard app.">
+  <meta name="description" content="ScamGuard: AI-powered real-time scam call protection.">
   <!-- add to home screen: opens full screen like an app -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,16 +15,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <title>ScamGuard</title>
+  <title>ScamGuard — Real-Time Call Protection</title>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- ScamGuard web app: a replica of the iOS app (ios-app/) in a browser. Static files, no build step: Preact + htm
-       (vendor/), the apps' wording (assets/strings.json), scripts, Learn content and on-device models (assets/).
-       Served by the compose edge (http://<laptop IP>:8088/) and the Kubernetes Ingress (https://<laptop IP>:8443/);
-       it calls the gateway at api/ on the same address. -->
+  <!-- ScamGuard web app: static Preact + htm SPA calling the gateway at api/ on the same origin. -->
   <div id="root"></div>
-  <div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;font:17px -apple-system,system-ui,sans-serif;color:#49454f">Loading…</div>
+  <div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;font:600 16px/1.4 -apple-system,system-ui,sans-serif;color:#524D63;background:#F7F6FA">Loading ScamGuard…</div>
   <noscript>ScamGuard needs JavaScript.</noscript>
   <script type="module" src="js/main.js"></script>
 </body>

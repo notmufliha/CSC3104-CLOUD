@@ -18,7 +18,12 @@ import { WEB } from "./webText.js";
 
 const DEVICE_W = 426, DEVICE_H = 898;
 const frameKey = "scamguard.web_frame";
-const frameOn = () => { try { return localStorage.getItem(frameKey) !== "off"; } catch { return true; } };
+const frameOn = () => {
+  try {
+    if (new URLSearchParams(location.search).get("demoFrame") === "1") return true;
+    return localStorage.getItem(frameKey) === "on";
+  } catch { return false; }
+};
 const wide = () => innerWidth > 600;
 
 function useVm(vm) {
