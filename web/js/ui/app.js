@@ -94,7 +94,7 @@ function RootView({ vm }) {
         const label = tab === "dashboard" && vm.simpleMode ? T("tab_family") : T(key);
         return html`<button class=${on ? "on" : ""} aria-current=${on ? "page" : undefined} data-id=${"tab." + tab}
           onClick=${() => { if (on && vm.nav.paths[tab].length) vm.showPath(tab, []); else vm.go(tab); }}>
-          <span class="pill"><${Icon} name=${icon} size=${24} fill=${on && tab !== "dashboard"} stroke=${on ? 2.3 : 1.8} /></span><span class="lbl">${label}</span></button>`;
+          <span class="pill"><${Icon} name=${icon} size=${24} fill=${false} stroke=${on ? 2.4 : 1.8} /></span><span class="lbl">${label}</span></button>`;
       })}</nav>
     ${calling && html`<${CallFlow} vm=${vm} />`}
     ${demoCall && html`<div class="call-root" style="animation:none;z-index:21" aria-hidden="true">

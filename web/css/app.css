@@ -497,21 +497,34 @@ button.cell.has-icon, .cell.has-icon { min-height: 76px; padding-top: 14px; padd
 
 .hero-shield {
   border-radius: 22px; padding: 20px;
-  background: linear-gradient(135deg, #161124 0%, #241642 60%, #371A6B 100%);
-  color: #FFFFFF; border: 1px solid rgba(199, 181, 255, 0.22);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4EEFF 100%);
+  color: var(--label); border: 1.5px solid color-mix(in srgb, var(--brand) 26%, var(--outline-variant));
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 14px;
+}
+:root[data-theme="dark"] .hero-shield, :root.dark .hero-shield {
+  background: linear-gradient(135deg, #161124 0%, #241642 65%, #321863 100%);
+  color: #FFFFFF; border-color: rgba(199, 181, 255, 0.24);
   box-shadow: var(--shadow);
-  display: flex; flex-direction: column; gap: 16px;
 }
 .hero-shield .shield-badge {
   width: 48px; height: 48px; border-radius: 14px;
-  background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(199, 181, 255, 0.35);
-  color: #E9DDFF; display: grid; place-items: center; font-size: 24px; flex: none;
+  background: var(--brand-container); border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  color: var(--brand); display: grid; place-items: center; font-size: 24px; flex: none;
+}
+:root[data-theme="dark"] .hero-shield .shield-badge, :root.dark .hero-shield .shield-badge {
+  background: rgba(168, 85, 247, 0.22); border-color: rgba(199, 181, 255, 0.35); color: #E9DDFF;
 }
 .hero-shield .hero-pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 11px; border-radius: 999px; font-size: var(--t-caption); font-weight: 600;
-  background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+  background: var(--brand-container); color: var(--on-brand-container);
 }
+:root[data-theme="dark"] .hero-shield .hero-pill, :root.dark .hero-shield .hero-pill {
+  background: rgba(255, 255, 255, 0.14); color: #FFFFFF;
+}
+.hero-shield .hero-sub { margin: 4px 0 0; color: var(--muted); }
+:root[data-theme="dark"] .hero-shield .hero-sub, :root.dark .hero-shield .hero-sub { color: rgba(255, 255, 255, 0.84); }
 .hero-shield .hero-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
 
 .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

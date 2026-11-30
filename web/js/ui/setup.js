@@ -59,7 +59,7 @@ export function SetupView({ vm }) {
       <div class="col" style="max-width:520px;margin:0 auto;padding:8px 24px 16px;gap:14px;align-items:center;text-align:center">
         ${(step === "welcome" || step === "who") && html`<div style="height:16px"></div>`}
         ${step === "welcome" ? html`<img src="icons/logo.png" alt="" width="104" height="104" style="border-radius:24px" />`
-          : step !== "who" && html`<div class="icon-circle"><${Icon} name=${ICON[step] ?? "circle-check"} fill=${step !== "helper"} /></div>`}
+          : step !== "who" && html`<div class="icon-circle"><${Icon} name=${ICON[step] ?? "circle-check"} fill=${step === "recommended" || step === "handover"} /></div>`}
         <h1 class="f-title" style="margin:0" tabindex="-1">${title}</h1>
         <p class="f-title3 muted" style="margin:0">${line}</p>
         ${(step === "welcome" || step === "handover") && html`<div style="width:100%;text-align:left"><${PrivacyPromise} /></div>`}

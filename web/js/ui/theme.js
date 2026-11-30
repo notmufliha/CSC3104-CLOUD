@@ -12,7 +12,7 @@ export function applyAppearance() {
   const dark = isDark();
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#141218" : "#fffbfe");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#080710" : "#F7F6FA");
 }
 export function setAppearance(v) {
   try { if (v === "system") localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch { /* refused */ }

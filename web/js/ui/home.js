@@ -35,10 +35,10 @@ export function HomeView({ vm, dir }) {
               <span class="hero-pill"><span class="dot" style=${`background:${dotColor}`}></span>${statusTitle}</span>
               <span class="hero-pill">${privacyBadge(vm.privacyLevel)}</span>
             </div>
-            <p class="f-subheadline" style="margin:4px 0 0;color:rgba(255,255,255,0.84)">${statusLine}</p>
+            <p class="f-subheadline hero-sub">${statusLine}</p>
           </div>
         </div>
-        ${status === "notConnected" && html`<button class="btn big outline" style="background:rgba(255,255,255,0.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.35);min-height:46px"
+        ${status === "notConnected" && html`<button class="btn big outline" style="min-height:46px"
           disabled=${fixing} onClick=${fix}>${T(fixing ? "status_checking" : "btn_try_again")}</button>`}
       </div>
 
@@ -192,8 +192,8 @@ export function LearnView({ vm, dir, onBack }) {
           ${!vm.simpleMode && vm.quizBest != null && html`<span class="hero-pill tnum">${T("quiz_best", vm.quizBest, QUIZ_SIZE)}</span>`}
         </div>
         <h2 class="f-title2b" style="margin:0">${T("learn_quiz")}</h2>
-        <p class="f-subheadline" style="margin:0;color:rgba(255,255,255,0.85)">${T("learn_quiz_line")}</p>
-        <button class="btn big" style="background:#FFFFFF;color:#26006B;box-shadow:none;margin-top:4px" data-id="startQuiz" onClick=${() => { tap(); vm.push({ name: "quiz" }); }}>${T("learn_quiz")}</button>
+        <p class="f-subheadline hero-sub" style="margin:0">${T("learn_quiz_line")}</p>
+        <button class="btn big" style="margin-top:4px" data-id="startQuiz" onClick=${() => { tap(); vm.push({ name: "quiz" }); }}>${T("learn_quiz")}</button>
       </div>
       <${Section} header=${T("learn_types")}>
         ${!types.length && html`<${EmptyState} text=${T("empty_learn")} icon="info" />`}

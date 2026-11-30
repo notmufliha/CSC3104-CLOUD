@@ -181,7 +181,7 @@ export function DataPage({ vm, dir, onBack }) {
 
 export function PrivacyPromise() {
   return html`<div class="row" style="gap:14px;padding:16px;border-radius:20px;background:var(--brand-container);color:var(--on-brand-container)" role="text">
-    <span style="font-size:26px"><${Icon} name="lock" fill /></span><span class="f-bodys grow">${T("privacy_promise")}</span></div>`;
+    <span style="font-size:26px"><${Icon} name="lock" /></span><span class="f-bodys grow">${T("privacy_promise")}</span></div>`;
 }
 
 const Bullet = ({ text }) => html`<div class="cell f-body" style="align-items:baseline;gap:8px"><span class="brand">•</span><span class="grow">${text}</span></div>`;

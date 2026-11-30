@@ -71,7 +71,7 @@ export function ChoiceCard({ selected, title, line, onClick, id }) {
 /** A settings row: icon, title, current value, chevron. */
 export function NavRow({ icon, title, value, valueColor, onClick, id, tour }) {
   return html`<button class="cell has-icon" data-id=${id} data-tour=${tour} onClick=${onClick}>
-    ${icon && html`<span class="row-icon hide-ax"><${Icon} name=${icon} fill=${icon !== "smile" && icon !== "text-size" && icon !== "help" && icon !== "antenna"} /></span>`}
+    ${icon && html`<span class="row-icon hide-ax"><${Icon} name=${icon} fill=${icon === "phone"} /></span>`}
     <span class="row-text"><span class="row-title">${title}</span>${value != null && html`<span class="row-value" style=${valueColor ? `color:${valueColor}` : ""}>${value}</span>`}</span>
     <${Icon} name="chevron-right" cls="chev" stroke=${2.5} /></button>`;
 }
@@ -163,7 +163,7 @@ export function PinGate({ vm, onOpen }) {
     if (await vm.verifyPin(pin)) onOpen(); else { setWrong(true); setPin(""); }
   };
   return html`<div class="col gap16" style="align-items:center;padding:24px 24px 40px;text-align:center" data-id="pinGate">
-    <div class="icon-circle"><${Icon} name="lock" fill /></div>
+    <div class="icon-circle"><${Icon} name="lock" /></div>
     <h2 class="f-title" style="margin:0">${T("pin_enter_title")}</h2>
     <p class="f-body muted" style="margin:0">${T("pin_enter_line")}</p>
     <div style="width:100%;max-width:360px;text-align:left"><${PinField} label=${T("field_pin")} value=${pin} id="pinEnter" onInput=${(v) => { setPin(v); setWrong(false); }} /></div>
