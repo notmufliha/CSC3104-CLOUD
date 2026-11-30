@@ -1,6 +1,6 @@
 // Ports of ios-app UI/CallViews.swift (incoming call, in-call screen), UI/WarningViews.swift (the full-screen red
 // warning), UI/SummaryView.swift and UI/AfterCallCard.swift, and the Developer view's live score overlay.
-import { html, useState, useEffect, useRef, Icon, RiskIcon, RiskBadge, BigButton, StateBanner, CarefulBanner, StepsSheet, Sheet, copyText, isPhone, telHref, smsHref } from "./components.js";
+import { html, useState, useEffect, useRef, Icon, RiskIcon, RiskBadge, BigButton, StateBanner, CarefulBanner, StepsSheet, copyText, isPhone, telHref, smsHref } from "./components.js";
 import { T } from "../logic/strings.js";
 import * as R from "../logic/risk.js";
 import { afterCardShows, reportSummary, BLOCK_STEPS, SHARED_STEPS } from "../logic/features.js";
@@ -164,7 +164,6 @@ function SummaryView({ vm }) {
       ${level !== "green" && !hiddenYellow && html`<h2 class="f-title3s" style="margin:0">${T("sum_triggered")}</h2>
         ${!shown.length && html`<p class="f-body" style="margin:0">${T("sum_no_lines")}</p>`}
         ${shown.map((l) => html`<${ChatBubble} line=${l} riskyHere=${risky.has(l.seq)} showNotes=${!vm.simpleMode} />`)}`}
-      <${FeedbackCard} vm=${vm} />
       <${BigButton} title=${T("btn_done")} onClick=${() => vm.reset()} id="summaryDone" />
       ${!after && html`<${BigButton} title=${T("btn_report_scamshield")} prominent=${false} danger href=${SCAMSHIELD} target="_blank" id="summaryScamShield" />`}
     </div></div>`;
@@ -192,50 +191,6 @@ function AfterCallCard({ vm, state: s, level, kind }) {
     ${sheet === "block" && html`<${StepsSheet} title=${T("block_title")} steps=${BLOCK_STEPS.map((k) => T(k))} onClose=${() => setSheet(null)} />`}
     ${sheet === "shared" && html`<${StepsSheet} title=${T("shared_title")} intro=${T("shared_line")} steps=${SHARED_STEPS.map((k) => T(k))}
       action=${[T("btn_call_1799"), call1799]} onClose=${() => setSheet(null)} />`}</div>`;
-}
-
-// ---------------------------------------------------------------- H.3: help ScamGuard learn
-
-/**
- * "This was a scam" / "This was fine": with consent, the caller's lines (masked) go to the review queue, where a
- * reviewer labels them for retraining (the learning loop, Test C). Off once sent: a call is shared at most once.
- * At Hybrid / On-device nothing about the call leaves the device, so there is no consent screen.
- */
-function FeedbackCard({ vm }) {
-  const [asking, setAsking] = useState(null);
-  const [result, setResult] = useState(null);
-  const [sent, setSent] = useState(false);
-  const [sending, setSending] = useState(false);
-  const cloud = vm.state.privacyLevel === "cloud";
-  const ask = (kind) => { tap(); if (cloud) setAsking(kind); else setResult(T("nothing_shared")); };
-  const share = async (kind) => {
-    setAsking(null); setSending(true);
-    const [msg, ok] = await vm.sendReport(kind);
-    setResult(msg); setSent(ok); setSending(false);
-  };
-  const off = sent || sending;
-  return html`<div class="card high" data-id="feedbackCard">
-    <h2 class="f-title3s" style="margin:0">${T("fb_title")}</h2>
-    ${!vm.simpleMode && html`<p class="f-body muted" style="margin:0">${T("fb_line")}</p>`}
-    <${BigButton} title=${T("fb_scam")} prominent=${false} disabled=${off} onClick=${() => ask("scam")} id="reportScam" />
-    <${BigButton} title=${T("fb_fine")} prominent=${false} disabled=${off} onClick=${() => ask("fine")} id="reportFine" />
-    ${sending && html`<p class="f-body" style="margin:0" role="status">${T("fb_sending")}</p>`}
-    ${result && html`<p class="f-bodys" style="margin:0" role="status" data-id="reportResult">${result}</p>`}
-    ${asking && html`<${ConsentSheet} kind=${asking} lines=${vm.reportPreview()} onShare=${() => share(asking)}
-      onCancel=${() => { setAsking(null); setResult(T("fb_not_shared")); }} />`}</div>`;
-}
-
-/** Shows exactly what would leave the device before anything is sent. Nothing is sent on "Don't share". */
-function ConsentSheet({ kind, lines, onShare, onCancel }) {
-  return html`<${Sheet} onClose=${onCancel} id="consentSheet">
-    <h2 class="f-title2b" style="margin:0">${T(kind === "scam" ? "consent_title_scam" : "consent_title_fine")}</h2>
-    <p class="f-body" style="margin:0">${T("consent_why")}</p>
-    <p class="f-callout" style="margin:0">${T("consent_sent", String(lines.length))}</p>
-    <p class="f-callout" style="margin:0">${T("consent_not_sent")}</p>
-    <p class="f-callout" style="margin:0">${T("consent_kept")}</p>
-    ${lines.map((l) => html`<div class="card" style="padding:10px 12px"><span class="f-body">“${l.text}”</span></div>`)}
-    <${BigButton} title=${T("btn_share")} disabled=${!lines.length} onClick=${onShare} id="consentShare" />
-    <${BigButton} title=${T("btn_dont_share")} prominent=${false} onClick=${onCancel} id="consentDontShare" /></${Sheet}>`;
 }
 
 // ---------------------------------------------------------------- Developer view: live scores over the call
